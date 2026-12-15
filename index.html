@@ -172,6 +172,7 @@
   button.wa-slot-link { font-family: 'Barlow', sans-serif; cursor: pointer; }
   .wa-slot-link.pend { background: #fff7e6; color: #9a5b00; border-color: #f5a623; }
   .wa-slot-link.pend:hover { background: #ffecc7; }
+  .wa-slot-link.pend { white-space: normal; text-align: left; }
   .wa-slot-link.pend .pend-sub { font-size: 10px; font-weight: 500; color: #9a5b00; opacity: 0.85; }
   .pend-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 
@@ -313,7 +314,7 @@
   <div class="legend">
     <div class="leg"><div class="leg-dot" style="background:var(--green)"></div> Disponible</div>
     <div class="leg"><div class="leg-dot" style="background:var(--red)"></div> Reservado</div>
-    <div class="leg"><div class="leg-dot" style="background:#f5a623;border-radius:3px"></div> ⏳ Pendiente (puedes quedar en lista de espera)</div>
+    <div class="leg"><div class="leg-dot" style="background:#f5a623;border-radius:3px"></div> ⏳ Solicitada por otro cliente (puedes quedar en lista de espera)</div>
     <div class="leg"><div class="leg-dot" style="background:#f5a623"></div> 🌅 Horario AM</div>
   </div>
   <div class="legend" id="leg-mine" style="display:none">
@@ -424,7 +425,7 @@
       <button class="sol-btn cancel" type="button" onclick="cerrarLiberar()">No, mantener</button>
       <button class="sol-btn go" type="button" id="lib-go" style="background:#e05555" onclick="enviarLiberar()">Sí, anular</button>
     </div>
-    <div class="sol-aviso">Se abrirá WhatsApp para avisarnos. Se puede anular desde aquí hasta 5 horas antes.</div>
+    <div class="sol-aviso" id="lib-aviso">Se abrirá WhatsApp para avisarnos. Te pedimos anular con al menos 5 horas de anticipación.</div>
   </div>
 </div>
 
@@ -882,9 +883,12 @@ function abrirLiberar(codigo) {
   document.getElementById('lib-title').textContent = anotada ? 'Anular reserva' : 'Anular solicitud';
   document.getElementById('lib-resumen').innerHTML =
     `📅 Día: <b>${etiquetaDia(x.fecha)}</b><br>🕗 Hora: <b>${x.hora}</b><br>🏟️ Cancha: <b>${CANCHA_LABEL[x.cancha]}</b>`;
-  document.getElementById('lib-texto').innerHTML = `¿Seguro que quieres anular esta ${anotada ? 'reserva' : 'solicitud'}? <b>El cupo quedará disponible para otras personas.</b>`;
+  document.getElementById('lib-texto').innerHTML = x.tarde
+    ? `🙏 Nosotros te reservamos sin pedir abono y solo te pedimos cumplir con tu compromiso. <b>Faltan menos de 5 horas:</b> a esta hora ya es muy difícil que otro equipo tome el cupo y nosotros lo perdemos.<br><br>Si de todas formas no pueden venir, anula aquí y avísanos por WhatsApp.`
+    : `¿Seguro que quieres anular esta ${anotada ? 'reserva' : 'solicitud'}? <b>El cupo quedará disponible para otras personas.</b>`;
   document.getElementById('lib-error').style.display = 'none';
-  const go = document.getElementById('lib-go'); go.disabled = false; go.textContent = 'Sí, anular';
+  const go = document.getElementById('lib-go'); go.disabled = false; go.textContent = x.tarde ? 'Anular igual' : 'Sí, anular';
+  document.querySelector('#lib-modal .sol-btn.cancel').textContent = x.tarde ? 'Volver' : 'No, mantener';
   document.getElementById('lib-modal').classList.add('open');
 }
 function cerrarLiberar() { document.getElementById('lib-modal').classList.remove('open'); libActual = null; }
@@ -896,11 +900,11 @@ async function enviarLiberar() {
   const url = linkLiberarWA(x);   // se arma antes de cambiar el estado
   const err = document.getElementById('lib-error');
   try {
-    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'liberar_cliente', codigo: x.codigo }) });
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'liberar_cliente', codigo: x.codigo, acepta_tarde: !!x.tarde }) });
     const r = await res.json();
     if (!r.ok && r.motivo === 'plazo') {
       err.innerHTML = `Faltan menos de 5 horas: para anular ahora, <a href="${linkLiberarWA(x)}" target="_blank">escríbenos por WhatsApp</a>.`;
-      err.style.display = 'block'; go.textContent = 'Sí, anular';
+      err.style.display = 'block'; go.textContent = x.tarde ? 'Anular igual' : 'Sí, anular';
       return;
     }
     if (r.ok) {
@@ -1117,7 +1121,7 @@ function render() {
           }
           const n = pendData[`${fecha}|${nh(hora)}|${cancha}`] || 0;
           const onclick = `abrirSolicitud('${fecha}','${hora}',${cancha})`;
-          if (n > 0) return `<button type="button" class="wa-slot-link pend" onclick="${onclick}"><span class="pend-wrap">⏳ Pendiente<span class="pend-sub">Lista de espera</span></span></button>`;
+          if (n > 0) return `<button type="button" class="wa-slot-link pend" onclick="${onclick}"><span class="pend-wrap">⏳ Solicitada por otro cliente<span class="pend-sub">📋 Quedar en lista de espera</span></span></button>`;
           return `<button type="button" class="wa-slot-link" onclick="${onclick}">${waIconSVG} Solicitar</button>`;
         };
 
