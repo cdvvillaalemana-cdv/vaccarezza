@@ -129,6 +129,9 @@
   .cli-card .slot-head { background: #eef6ff; }
   .pos.dup { background: #fdeeee; color: #9b2c2c; }
   .pos.dia { background: #eef6ff; color: #1e3a8a; }
+  .pos.guard { background: #ede9fe; color: #5b21b6; }
+  .ret-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; font-size: 13px; }
+  .ret-row input { width: 80px; padding: 7px 9px; border: 1.5px solid var(--gray-mid); border-radius: 8px; font-family: inherit; font-size: 14px; }
   .cli-slot { font-size: 14px; font-weight: 700; }
   .cli-foot { padding: 12px 14px; background: #fafaf8; border-top: 1px solid #f0f0ee; }
   .cli-foot .name-input { width: 100%; margin-bottom: 8px; }
@@ -198,7 +201,9 @@
         <div class="tip">⚠️ En las reservas para hoy o mañana el nombre ya queda anotado en el Sheet. Si el cliente no confirma (para mañana: antes de las 17:00 de hoy), <b>borra su nombre del Sheet</b> para dejar libre la cancha.</div>
         <h4>Otros casos</h4>
         <ul>
-          <li><b>Varias solicitudes para el mismo horario:</b> se atiende primero al <b>"1° en la fila"</b>. Al anotarlo, los demás pasan a <b>📣 Avisar: cupo tomado</b>: escríbeles ofreciendo otro horario y toca <b>Ya avisé</b>.</li>
+          <li><b>Varias solicitudes para el mismo horario:</b> se atiende primero al <b>"1° en la fila"</b>. Al anotarlo, los demás pasan solos a la <b>📋 Lista de espera de reservas anotadas</b>, en el mismo orden (lo ven en su celular como "📋 En espera"). Si la reserva se borra o se anula, vuelven a la fila.</li>
+          <li><b>⏱️ Guardar:</b> para darle tiempo a un cliente (abono, rival) sin perder su código. Toca <b>⏱️ Guardar</b> en su solicitud y escribe los minutos. Aparece <b>⏱️ Guardada · vence en X min</b> y no llega el recordatorio de 30 min. Al cumplirse el plazo, la solicitud <b>sigue aquí</b> con la marca <b>⏱️ Plazo cumplido</b> y te llega un aviso: anótala o anúlala. <b>No escribas siglas en el Sheet para guardar</b>: la solicitud pendiente ya bloquea el horario.</li>
+          <li><b>↩️ Deshacer una anotación:</b> en <b>✅ Anotados</b>, toca <b>Deshacer</b>. Se borra el nombre del Sheet y la solicitud vuelve a "Por anotar" con su mismo código; quienes pasaron a lista de espera vuelven a la fila. Si ya le enviaste el "¡Reservado!", avísale tú.</li>
           <li><b>Anular:</b> úsalo si una solicitud nunca llegó por WhatsApp (el cliente no envió el mensaje) o si el cliente desistió. Si anulaste una por error, ábrela en <b>🗂️ Anulados</b> (más abajo) y toca <b>Restaurar</b>: vuelve a su mismo lugar en la fila.</li>
           <li><b>👤 Mismo cliente con varias solicitudes:</b> aparecen juntas en una tarjeta azul. Toca <b>Anotar todas</b>: se anotan de una vez y se abre <b>un solo WhatsApp</b> con todas sus reservas. Si quieres anotar solo algunas, usa el botón Anotar de cada una.</li>
           <li><b>📋 Lista de espera de reservas anotadas:</b> clientes que pidieron quedar en espera de una reserva que ya está anotada pero sin confirmar (celda en blanco). No hay que hacer nada con ellos. Si borras esa reserva del Sheet, llega un aviso por Telegram y pasan solos a "Por anotar", con el 1° marcado <b>🔔 Subió a 1°</b>. Si la reserva se confirma, no se les avisa.</li>
@@ -208,7 +213,7 @@
           <li><b>✍️ Anotar en Cancha N (libre):</b> aparece a quien está en espera (o 2° en la fila) cuando la otra cancha a esa misma hora está libre y nadie la pidió. Pregúntale al cliente si le sirve; si dice que sí, toca el botón: se anota en esa cancha y se abre el WhatsApp. Cuando se libera una cancha, el aviso de Telegram también dice quién estaba esperando la otra a esa hora.</li>
           <li><b>Notas entre paréntesis:</b> puedes escribir en el Sheet cosas como "Juan Toro (50%)" o "José Cid (a102)(p0)". Lo que va entre paréntesis no cuenta como cambio de nombre: no llega la pregunta "¿Es la misma persona?".</li>
           <li><b>Confirmación desde la página:</b> el día anterior (hasta las 17:00) el cliente puede tocar <b>Confirmar asistencia</b> en su reserva. La celda se pinta sola de <b>verde claro</b>, llega un aviso por Telegram y también te llega su WhatsApp de confirmación.</li>
-          <li><b>Anulación desde la página:</b> hasta 5 horas antes, el cliente puede tocar <b>Anular</b> en su reserva o solicitud. Se anula sola (si estaba anotada, se borra del Sheet y sube la lista de espera), llega un aviso por Telegram y también su WhatsApp. En <b>🗂️ Anulados</b> aparece como "(anuló el cliente)". Durante 30 minutos el cliente puede <b>Deshacer</b> desde su celular (llega un aviso). Si el WhatsApp nunca llegó, pudo ser un error: puedes restaurarla tú en Anulados.</li>
+          <li><b>Anulación desde la página:</b> el cliente puede tocar <b>Anular</b> en su reserva o solicitud. Se anula sola (si estaba anotada, se borra del Sheet y sube la lista de espera), llega un aviso por Telegram y también su WhatsApp. Con menos de 5 horas también puede anular, pero antes ve un mensaje pidiendo cumplir el compromiso; si anula igual, llega el aviso <b>⚠️ Anulación tardía</b> con el tiempo que faltaba. En <b>🗂️ Anulados</b> aparece como "(anuló el cliente)". Durante 30 minutos el cliente puede <b>Deshacer</b> desde su celular (llega un aviso). Si el WhatsApp nunca llegó, pudo ser un error: puedes restaurarla tú en Anulados.</li>
           <li><b>Si borras una reserva del Sheet,</b> ese cliente queda dado de baja: ya no la ve como suya ni puede anularla o confirmarla. Para cambiarla de horario sin que pierda su reserva, usa <b>🔀 Mover reserva</b> (abajo).</li>
           <li><b>❓ ¿Es la misma persona?:</b> si cambias el nombre de una reserva anotada por otro distinto (ej. "Katherine Fem" → "Katherine C."), llega un aviso y aparece arriba una pregunta. <b>Sí</b>: el cliente sigue gestionando su reserva desde la página. <b>No</b>: queda dado de baja. Mientras no respondas, si el cliente toca Anular o Confirmar no se cambia nada en el Sheet; te llega un aviso y su WhatsApp. Las mayúsculas, tildes, espacios y notas entre paréntesis no cuentan como cambio.</li>
           <li><b>"Además, tienes las siguientes reservas":</b> el mensaje "¡Reservado!" agrega las otras reservas de los próximos 16 días que estén en el Sheet con el mismo nombre y apellido. Revisa la lista antes de enviar: si en el Sheet lo anotaron distinto no aparece, y si hay alguien con el mismo nombre puede salir una ajena.</li>
@@ -592,6 +597,7 @@ function render(borradores = {}) {
       <div class="lib-info"><b>${esc(x.nombre)}</b><br>
         ${CANCHA[x.cancha]} · ${dia(x.fecha)} · ${esc(x.hora)}<br><small>anotado a las ${horaCL(x.cerrado)}</small></div>
       <button class="btn btn-ghost" onclick="reabrirWA('${esc(x.codigo)}')">💬 Abrir WhatsApp de nuevo</button>
+      <button class="btn btn-ghost" onclick="deshacerAnotar('${esc(x.codigo)}',this)">↩️ Deshacer</button>
     </div>`).join('');
 
   // Historial de liberados (24 h)
@@ -600,7 +606,7 @@ function render(borradores = {}) {
   document.getElementById('c-lib').textContent = libs.length;
   document.getElementById('lib-zona').innerHTML = libs.map(x => {
     const hora = horaCL(x.cerrado);
-    const que = x.estado === 'vencido' ? `venció a las ${hora}` : `anulado a las ${hora}${String(x.por || '').indexOf('cliente') === 0 ? ' · <b>(anuló el cliente)</b>' : ''}`;
+    const que = x.estado === 'vencido' ? `venció a las ${hora}` : `anulado a las ${hora}${String(x.por || '').indexOf('cliente') === 0 ? (String(x.por || '').indexOf('tarde') >= 0 ? ' · <b>(anuló el cliente, con menos de 5 h)</b>' : ' · <b>(anuló el cliente)</b>') : ''}`;
     return `<div class="lib-card">
       <span class="code">${esc(x.codigo)}</span>
       <div class="lib-info"><b>${esc(x.nombre)}</b>${x.tipo === 'guardado' ? ' · 📌' : ''}<br>
@@ -639,6 +645,42 @@ function infoRepetidas(lista) {
   }).join('');
 }
 
+// ⏱️ Guardar una solicitud por X minutos sin perder su código
+function marcaGuardada(x) {
+  if (x.tipo !== 'cliente') return '';
+  if (x.vence) return `<span class="pos guard">⏱️ Guardada · ${falta(x.vence)}</span>`;
+  if (x.plazo) return `<span class="pos dup">⏱️ Plazo cumplido · anota o anula</span>`;
+  return '';
+}
+function btnGuardar(x, chico) {
+  if (x.tipo !== 'cliente' || x.estado !== 'pendiente' || x.posicion !== 1) return '';
+  return `<button class="btn btn-ghost${chico ? ' btn-sm' : ''}" onclick="abrirRetener('${esc(x.codigo)}')" title="Guardar por unos minutos sin perder el código">⏱️ ${x.vence ? 'Cambiar plazo' : 'Guardar'}</button>`;
+}
+function filaRetener(x) {
+  return `<div class="ret-row hidden" id="ret-${esc(x.codigo).replace('#', '')}">
+    Guardar por <input type="number" inputmode="numeric" min="1" max="1440" placeholder="15"> min
+    <button class="btn btn-primary btn-sm" onclick="retener('${esc(x.codigo)}',this)">Guardar</button>
+  </div>`;
+}
+function abrirRetener(codigo) {
+  const f = document.getElementById('ret-' + codigo.replace('#', ''));
+  if (!f) return;
+  f.classList.toggle('hidden');
+  if (!f.classList.contains('hidden')) f.querySelector('input').focus();
+}
+async function retener(codigo, btn) {
+  const f = document.getElementById('ret-' + codigo.replace('#', ''));
+  const minutos = Math.round(Number(f.querySelector('input').value));
+  if (!(minutos >= 1 && minutos <= 1440)) { toast('Escribe los minutos (1 a 1440)', 'warn'); f.querySelector('input').focus(); return; }
+  btn.disabled = true; ocupado = true;
+  let r;
+  try { r = await api({ action: 'retener', codigo, minutos }); }
+  catch(e) { ocupado = false; await cargar(); toast(`${msgError(e)}. Revisa si quedó guardada.`, 'warn'); return; }
+  ocupado = false;
+  toast(r.ok ? `Guardada ${codigo} por ${minutos} min ✓ · mantiene su código` : 'Esta solicitud ya no está pendiente', r.ok ? '' : 'warn');
+  await refrescar(r);
+}
+
 // ¿La otra cancha a esa hora está libre y sin fila?
 function otraLibre(x) {
   if (x.tipo === 'guardado') return null;
@@ -675,6 +717,7 @@ function tarjetaCliente(k, lista, borradores) {
         <span class="code">${esc(x.codigo)}</span>
         <span class="cli-slot">${dia(x.fecha)} · ${esc(x.hora)} · C${x.cancha}</span>
         ${pos}
+        ${marcaGuardada(x)}
         ${marcasDia(x)}
         ${x.subio && x.posicion === 1 ? `<span class="pos subio">🔔 Subió a 1° · avísale</span><button class="btn btn-ghost btn-sm" onclick="accion('avisado_subio','${esc(x.codigo)}',this)">✓ Avisado</button>` : ''}
         <span class="wait${late ? ' late' : ''}">${hace(x.creado)}</span>
@@ -683,8 +726,10 @@ function tarjetaCliente(k, lista, borradores) {
       <div class="req-row mini">
         <button class="btn btn-ghost btn-sm" onclick="anotar('${esc(x.codigo)}',this)">✍️ Anotar solo esta</button>
         <button class="btn btn-ghost btn-sm" onclick="liberar('${esc(x.codigo)}',this)">Anular</button>
+        ${btnGuardar(x, true)}
         ${btnOtra(x, true)}
       </div>
+      ${btnGuardar(x) ? filaRetener(x) : ''}
     </div>`;
   }).join('');
   return `<div class="slot-card cli-card">
@@ -715,6 +760,7 @@ function fila(x, borradores) {
       <span class="code">${esc(x.codigo)}</span>
       ${guardado ? '<span class="tag-guardado">📌 Cupo guardado</span>' : ''}
       ${pos}
+      ${marcaGuardada(x)}
       ${marcasDia(x)}
       ${x.subio && x.posicion === 1 ? `<span class="pos subio">🔔 Subió a 1° · avísale</span><button class="btn btn-ghost btn-sm" onclick="accion('avisado_subio','${esc(x.codigo)}',this)">✓ Avisado</button>` : ''}
       ${tiempo}
@@ -724,7 +770,8 @@ function fila(x, borradores) {
       <button class="btn btn-primary" onclick="anotar('${esc(x.codigo)}',this)">✍️ Anotar</button>
       <button class="btn btn-ghost" onclick="liberar('${esc(x.codigo)}',this)" title="Anular">Anular</button>
     </div>
-    ${btnOtra(x) ? `<div class="req-row">${btnOtra(x)}</div>` : ''}
+    ${btnOtra(x) || btnGuardar(x) ? `<div class="req-row">${btnGuardar(x, true)}${btnOtra(x)}</div>` : ''}
+    ${btnGuardar(x) ? filaRetener(x) : ''}
   </div>`;
 }
 
@@ -863,7 +910,7 @@ async function anotar(codigo, btn) {
   }
   ocupado = false;
   if (r.ok) {
-    if (r.avisar) toast(`Hay ${r.avisar} en espera para avisar (cupo tomado)`, 'warn');
+    if (r.espera) toast(`Anotado ✓ · ${r.espera} pasó a lista de espera (lo verá en su celular)`);
     if (item) abrirWA(item, nombre, inicio);
   } else if (r.motivo === 'ocupada') {
     toast(`No se anotó: la celda ya dice "${r.actual}". Revisa el Sheet.`, 'bad');
@@ -898,7 +945,7 @@ async function anotarTodas(k, btn) {
   const hechas = lista.filter(x => okCods.has(x.codigo));
   const fallas = (r.resultados || []).filter(x => !x.ok);
   if (fallas.length) toast(`No se anotaron: ${fallas.map(f => f.codigo + (f.motivo === 'ocupada' ? ` (celda: ${f.actual})` : '')).join(', ')}`, 'bad');
-  else if (r.avisar) toast(`Hay ${r.avisar} en espera para avisar (cupo tomado)`, 'warn');
+  else if (r.espera) toast(`Anotadas ✓ · ${r.espera} pasaron a lista de espera`);
   if (hechas.length) abrirWAlista(hechas, nombre, inicio);
   await refrescar(r);
 }
@@ -930,6 +977,23 @@ async function anotarOtra(codigo, btn) {
   } else if (r.motivo === 'ocupada') toast(`No se anotó: la Cancha ${otra} ya dice "${r.actual}"`, 'bad');
   else if (r.motivo === 'hay_fila') toast(`No se anotó: alguien más pidió la Cancha ${otra} a esa hora`, 'warn');
   else toast('Esta solicitud ya no está disponible', 'warn');
+  await refrescar(r);
+}
+
+// Deshacer una anotación: se borra el nombre del Sheet y la solicitud vuelve a "Por anotar" con su código
+async function deshacerAnotar(codigo, btn) {
+  const x = (datos.anotados || []).find(i => i.codigo === codigo);
+  if (!x) return;
+  if (!confirm(`¿Deshacer la anotación de ${x.nombre} (${codigo})?\n\nSe borra su nombre del Sheet y vuelve a "Por anotar" con su mismo código. Quienes pasaron a lista de espera vuelven a la fila.`)) return;
+  btn.disabled = true; ocupado = true;
+  let r;
+  try { r = await api({ action: 'deshacer_anotar', codigo }); }
+  catch(e) { ocupado = false; await cargar(); toast(`${msgError(e)}. Revisa el Sheet.`, 'warn'); return; }
+  ocupado = false;
+  if (r.ok) toast(`Deshecho ✓ · ${x.nombre} volvió a "Por anotar"${r.vuelven ? ` (y ${r.vuelven} más a la fila)` : ''}`);
+  else if (r.motivo === 'cambio') toast(`No se deshizo: la celda ahora dice "${r.actual}". Revísalo en el Sheet.`, 'bad');
+  else if (r.motivo === 'pasado') toast('Ese horario ya pasó', 'warn');
+  else toast('Esta reserva ya no está anotada', 'warn');
   await refrescar(r);
 }
 
